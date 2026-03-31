@@ -1,0 +1,49 @@
+# Install: pre-commit install
+# Test: pre-commit run --all-files
+# Update: pre-commit autoupdate
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+
+  - repo: https://github.com/dnephin/pre-commit-golang
+    rev: v0.5.1
+    hooks:
+      - id: go-fmt
+      - id: go-mod-tidy
+
+  - repo: local
+    hooks:
+      - id: go-imports
+        name: go imports
+        entry: bash -c '"$(go env GOPATH)/bin/goimports" -w "$@"' --
+        language: system
+        types: [go]
+      - id: golangci-lint
+        name: golangci-lint
+        entry: bash -c '"$(go env GOPATH)/bin/golangci-lint" run --fix --timeout=5m'
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: gosec
+        name: gosec security scan
+        entry: bash -c '"$(go env GOPATH)/bin/gosec" -quiet -confidence=medium ./...'
+        language: system
+        types: [go]
+        pass_filenames: false
+
+  - repo: https://github.com/zricethezav/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
